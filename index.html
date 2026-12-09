@@ -9,19 +9,30 @@
 <link rel="icon" href="icon-192.png">
 <title>ささやき通訳</title>
 <style>
-body{font-family:sans-serif;margin:0;padding:12px;background:#f7f7f5;color:#2b2b2b;text-align:center}
-h1{font-size:18px;margin:4px 0 10px}
+body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;padding:14px 12px 28px;background:linear-gradient(180deg,#e9eef4 0%,#f7f7f5 45%);color:#2b2b2b;text-align:center;min-height:100vh}
+h1{font-size:19px;margin:6px 0 12px;letter-spacing:.04em;color:#2f3b4c}
+h1 small{font-size:12px;font-weight:normal;letter-spacing:0}
 button,input{font:inherit}
-button.sub{padding:8px 12px;border:1px solid #bbc3cc;border-radius:6px;background:#fff}
-button.on{background:#3d4a5c;border-color:#3d4a5c;color:#fff}
-#langs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-#talk{display:block;width:min(70vw,260px);aspect-ratio:1;border-radius:50%;border:0;background:#3d4a5c;color:#fff;font-weight:bold;font-size:22px;margin:16px auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#talk.on{background:#a8423f}
-#out{font-size:38px;font-weight:bold;min-height:50px;overflow-wrap:anywhere}
-#ja,#status,small{color:#666}
-input{padding:8px;border:1px solid #bbc3cc;border-radius:6px;max-width:60vw}
-#log{list-style:none;padding:0;max-width:420px;margin:14px auto;text-align:left}
-#log li{background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px;margin-bottom:4px}
+button.sub{padding:9px 14px;border:1px solid #c3ccd6;border-radius:999px;background:#fff;color:#2f3b4c;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+button.on{background:#3d4a5c;border-color:#3d4a5c;color:#fff;box-shadow:0 2px 6px rgba(61,74,92,.35)}
+#langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#langs button{padding:9px 16px;border:1px solid #c3ccd6;border-radius:999px;background:#fff;color:#2f3b4c;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+#langs button.on{background:#3d4a5c;border-color:#3d4a5c;color:#fff;box-shadow:0 2px 6px rgba(61,74,92,.35)}
+#talk{display:block;width:min(66vw,250px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#5b6c82,#3d4a5c 60%,#2f3b4c);color:#fff;font-weight:bold;font-size:20px;line-height:1.5;margin:22px auto 18px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 0 0 10px rgba(61,74,92,.10),0 0 0 22px rgba(61,74,92,.05),0 10px 24px rgba(47,59,76,.35);transition:transform .1s}
+#talk::before{content:"";display:block;width:44px;height:44px;margin:0 auto 6px;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='9' y='2' width='6' height='12' rx='3'/><path d='M5 11a7 7 0 0 0 14 0M12 18v4'/></svg>")}
+#talk:active{transform:scale(.97)}
+#talk.on{background:radial-gradient(circle at 35% 30%,#c9625e,#a8423f 60%,#8c3532);animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(168,66,63,.45),0 10px 24px rgba(140,53,50,.35)}100%{box-shadow:0 0 0 34px rgba(168,66,63,0),0 10px 24px rgba(140,53,50,.35)}}
+#status{min-height:20px;font-size:14px}
+#out{font-size:36px;font-weight:bold;min-height:0;overflow-wrap:anywhere;color:#2f3b4c;margin:10px auto 0;max-width:440px;padding:0 10px}
+#out:not(:empty){background:#fff;border-radius:14px 14px 0 0;padding:16px 12px 2px;box-shadow:0 -2px 10px rgba(47,59,76,.08)}
+#ja{margin:4px auto 0;max-width:440px}
+#ja:not(:empty){background:#fff;border-radius:0 0 14px 14px;margin-top:0;padding:0 12px 14px;box-shadow:0 6px 10px rgba(47,59,76,.10)}
+#ja,#status,small{color:#6b7684}
+input{padding:10px 14px;border:1px solid #c3ccd6;border-radius:999px;max-width:58vw;background:#fff}
+#log{list-style:none;padding:0;max-width:440px;margin:16px auto;text-align:left}
+#log li{background:#fff;border:0;border-left:4px solid #8fa1b6;border-radius:8px;padding:11px 12px;margin-bottom:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+small{display:block;max-width:440px;margin:0 auto;line-height:1.6}
 </style>
 </head>
 <body>
