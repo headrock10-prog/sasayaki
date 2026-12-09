@@ -34,7 +34,7 @@ input{padding:8px;border:1px solid #bbc3cc;border-radius:6px;max-width:60vw}
 <p><button class="sub" id="again" hidden>🔊 もう一度</button> <a id="web" target="_blank" rel="noopener noreferrer" hidden>Google翻訳で開く</a></p>
 <form id="form"><input id="text" placeholder="文字で試す（例：面取り）"> <button class="sub">訳す</button></form>
 <ul id="log"></ul>
-<small>声の聞き取りには外部サービスを使います。会社の機密や個人名は話さないでください。<br>訳語はネイティブ未確認です。</small>
+<small>声の聞き取りと、登録のない言葉の翻訳には外部サービスを使います。会社の機密や個人名は話さないでください。<br>訳語はネイティブ未確認です。</small>
 
 <script>
 const LANGS=[['en','英語','en-US'],['vi','ベトナム語','vi-VN'],['id','インドネシア語','id-ID']];
@@ -126,20 +126,32 @@ function speak(text,code){
   const u=new SpeechSynthesisUtterance(text); u.lang=full; u.rate=0.85;
   speechSynthesis.speak(u);
 }
-function translate(word){
-  said=word;
-  const hit=DICT.get(hira(word)), code=lang;
-  $('web').href='https://translate.google.com/?sl=ja&tl='+code+'&op=translate&text='+encodeURIComponent(word);
-  $('web').hidden=false;
-  $('ja').textContent=hit?hit.ja:word;
-  $('out').textContent=hit?hit[code]:'';
-  $('out').lang=code;
-  $('again').hidden=!hit;
-  if(!hit){$('status').textContent='「'+word+'」は未登録です。下のリンクで調べられます。';return}
-  $('status').textContent='';
-  last=[hit[code],code]; speak(...last);
-  const li=document.createElement('li'); li.textContent=hit.ja+' → '+hit[code]; li.onclick=()=>speak(hit[code],code);
+function output(ja,text,code,note){
+  $('out').textContent=text; $('out').lang=code; $('again').hidden=false; $('status').textContent=note;
+  last=[text,code]; speak(...last);
+  const li=document.createElement('li'); li.textContent=ja+' → '+text; li.onclick=()=>speak(text,code);
   $('log').prepend(li); while($('log').children.length>10) $('log').lastChild.remove();
+}
+let seq=0; // 後から言った言葉の結果を、先の結果で上書きしないための番号
+async function translate(word){
+  said=word;
+  const hit=DICT.get(hira(word)), code=lang, my=++seq;
+  speechSynthesis.cancel();
+  $('web').hidden=true; $('again').hidden=true; $('out').textContent='';
+  $('ja').textContent=hit?hit.ja:word;
+  if(hit){output(hit.ja,hit[code],code,'現場の言葉');return}
+  $('status').textContent='自動翻訳しています…';
+  try{
+    const res=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(word)+'&langpair=ja|'+code,{signal:AbortSignal.timeout(8000)});
+    const data=await res.json(), text=data.responseData&&data.responseData.translatedText;
+    if(Number(data.responseStatus)!==200||!text) throw 0;
+    if(my===seq) output(word,text,code,'自動翻訳（間違うことがあります）');
+  }catch(e){
+    if(my!==seq) return;
+    $('status').textContent='自動翻訳できませんでした。';
+    $('web').href='https://translate.google.com/?sl=ja&tl='+code+'&op=translate&text='+encodeURIComponent(word);
+    $('web').hidden=false;
+  }
 }
 $('again').onclick=()=>last&&speak(...last);
 $('form').onsubmit=e=>{e.preventDefault();const v=$('text').value.trim();if(v)translate(v)};
