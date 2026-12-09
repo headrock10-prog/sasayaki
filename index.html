@@ -132,6 +132,12 @@ function output(ja,text,code,note){
   const li=document.createElement('li'); li.textContent=ja+' → '+text; li.onclick=()=>speak(text,code);
   $('log').prepend(li); while($('log').children.length>10) $('log').lastChild.remove();
 }
+// 翻訳サービスの候補から、映画字幕などの品質の低い訳を除いて選ぶ
+function pick(data){
+  const ok=(data.matches||[]).filter(m=>Number(m.quality)>=60&&m.translation&&!/^\s*-/.test(m.translation))
+    .sort((a,b)=>Number(b.quality)*Number(b.match)-Number(a.quality)*Number(a.match));
+  return ok.length?ok[0].translation:null;
+}
 let seq=0; // 後から言った言葉の結果を、先の結果で上書きしないための番号
 async function translate(word){
   said=word;
@@ -143,7 +149,7 @@ async function translate(word){
   $('status').textContent='自動翻訳しています…';
   try{
     const res=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(word)+'&langpair=ja|'+code,{signal:AbortSignal.timeout(8000)});
-    const data=await res.json(), text=data.responseData&&data.responseData.translatedText;
+    const data=await res.json(), text=pick(data);
     if(Number(data.responseStatus)!==200||!text) throw 0;
     if(my===seq) output(word,text,code,'自動翻訳（間違うことがあります）');
   }catch(e){
